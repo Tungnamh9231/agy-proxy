@@ -651,7 +651,7 @@ async def handle_update_command(check_only: bool = False):
         console.print(f"[bold red]❌ Automatic update failed:[/bold red] {res.get('output') or res.get('error')}")
         console.print("\n[bold yellow]Manual update command:[/bold yellow] `git pull origin main`")
 
-def handle_setup_codex(port: int = 8000, model: str = "gemini-4-hydrogen-high"):
+def handle_setup_codex(port: int = 8001, model: str = "gemini-4-hydrogen-high"):
     """Configures Codex CLI to use Antigravity Proxy with the full 25+ model catalog."""
     from agy_proxy.codex_helper import setup_codex
     res = setup_codex(port=port, model=model)
@@ -684,7 +684,7 @@ def handle_restore_codex():
 
 
 def handle_setup_claude(
-    port: int = 8000,
+    port: int = 8001,
     model: str = "anthropic.gemini-4-hydrogen-high",
     url: str | None = None,
     direct: bool = False,
@@ -809,7 +809,7 @@ def handle_patch_claude_command(args: argparse.Namespace) -> None:
 
 
 def handle_run_claude(
-    port: int = 8000,
+    port: int = 8001,
     model: str = "anthropic.gemini-4-hydrogen-high",
     url: str | None = None,
     danger: bool = False,
@@ -1141,7 +1141,7 @@ def handle_run_claude(
                 pass
 
 
-def handle_run_codex(port: int = 8000, model: str = "gemini-4-hydrogen-high", extra_args: list = None):
+def handle_run_codex(port: int = 8001, model: str = "gemini-4-hydrogen-high", extra_args: list = None):
     """Launches Codex CLI in ephemeral test mode with proxy and catalog without modifying ~/.codex/config.toml."""
     import shutil
     import subprocess
@@ -1189,7 +1189,7 @@ def handle_run_codex(port: int = 8000, model: str = "gemini-4-hydrogen-high", ex
 
 
 def handle_run_agy(
-    port: int = 8000,
+    port: int = 8001,
     url: Optional[str] = None,
     account: Optional[str] = None,
     mode: Optional[str] = None,
@@ -1264,7 +1264,7 @@ def handle_run_agy(
 
 
 def handle_run_acp(
-    port: int = 8000,
+    port: int = 8001,
     url: Optional[str] = None,
     account: Optional[str] = None,
     danger: bool = False,
@@ -1463,7 +1463,7 @@ def handle_service_command(args: argparse.Namespace) -> None:
     from agy_proxy import service
 
     if action == "install":
-        port = getattr(args, "port", 8000)
+        port = getattr(args, "port", 8001)
         host = getattr(args, "host", "127.0.0.1")
         ok, msg = service.install_service(port=port, host=host)
         if ok:
@@ -1530,7 +1530,7 @@ def handle_patch_command(args: argparse.Namespace) -> None:
     proxy_url = getattr(args, "url", None)
     if not proxy_url:
         host = getattr(args, "host", "127.0.0.1")
-        port = getattr(args, "port", 8000)
+        port = getattr(args, "port", 8001)
         proxy_url = f"http://{host}:{port}"
 
     wait_timeout = 0 if getattr(args, "no_wait", False) else getattr(args, "timeout", 2)
@@ -1772,8 +1772,8 @@ def handle_tunnel_command(args: argparse.Namespace) -> None:
         if not host:
             console.print("[bold red]Please specify host or pattern (e.g. 'agy-proxy tunnel config dev-server')[/bold red]")
             sys.exit(1)
-        r_port = getattr(args, "remote_port", 8000)
-        l_port = getattr(args, "local_port", 8000)
+        r_port = getattr(args, "remote_port", 8001)
+        l_port = getattr(args, "local_port", 8001)
         res = tunnel_manager.configure_ssh_host(host, remote_port=r_port, local_port=l_port)
         if res.get("success"):
             console.print(f"[bold green]✓ {res.get('message')}[/bold green]")
@@ -1786,8 +1786,8 @@ def handle_tunnel_command(args: argparse.Namespace) -> None:
         if not target:
             console.print("[bold red]Please specify SSH target (e.g. 'agy-proxy tunnel connect user@server')[/bold red]")
             sys.exit(1)
-        r_port = getattr(args, "remote_port", 8000)
-        l_port = getattr(args, "local_port", 8000)
+        r_port = getattr(args, "remote_port", 8001)
+        l_port = getattr(args, "local_port", 8001)
         res = tunnel_manager.start_tunnel(target, remote_port=r_port, local_port=l_port)
         if res.get("success"):
             console.print(f"[bold green]✓ {res.get('message')}[/bold green]")
@@ -1807,7 +1807,7 @@ def handle_tunnel_command(args: argparse.Namespace) -> None:
             console.print(f"[bold red]❌ {res.get('error')}[/bold red]")
 
     elif action == "snippet":
-        port = getattr(args, "remote_port", 8000)
+        port = getattr(args, "remote_port", 8001)
         snippet = tunnel_manager.get_remote_setup_snippet(remote_port=port)
         console.print(snippet)
 
@@ -2025,7 +2025,7 @@ def build_parser() -> argparse.ArgumentParser:
     # doctor subcommand (agy-proxy doctor)
     doctor_parser = subparsers.add_parser("doctor", help="Run comprehensive health and diagnostic checks")
     doctor_parser.add_argument("--host", type=str, default="127.0.0.1", help="Proxy host to check")
-    doctor_parser.add_argument("--port", "-p", type=int, default=8000, help="Proxy port to check")
+    doctor_parser.add_argument("--port", "-p", type=int, default=8001, help="Proxy port to check")
 
     # bump subcommand (agy-proxy bump [patch|minor|major|<version>] [--dry-run])
     bump_parser = subparsers.add_parser("bump", help="Bump project version across __init__.py and pyproject.toml")
@@ -2115,8 +2115,8 @@ def build_parser() -> argparse.ArgumentParser:
         aliases=["claude-setup"],
         help="Configure Claude Code CLI (~/.claude/settings.json) to route through Antigravity Proxy",
     )
-    setup_claude_p.add_argument("--port", "-p", type=int, default=8000, help="Proxy server port (default: 8000)")
-    setup_claude_p.add_argument("--url", type=str, default=None, help="Custom proxy base URL (e.g. http://127.0.0.1:8000)")
+    setup_claude_p.add_argument("--port", "-p", type=int, default=8001, help="Proxy server port (default: 8001)")
+    setup_claude_p.add_argument("--url", type=str, default=None, help="Custom proxy base URL (e.g. http://127.0.0.1:8001)")
     setup_claude_p.add_argument("--model", "-m", type=str, default="anthropic.gemini-4-hydrogen-high", help="Default model (default: anthropic.gemini-4-hydrogen-high)")
     setup_claude_p.add_argument("--direct", action="store_true", help="Configure Claude Code for direct official Anthropic API with telemetry disabled & debloated settings")
     setup_claude_p.add_argument("--code-mode", action="store_true", help="Enable experimental Code Mode (CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1) in ~/.claude/settings.json")
@@ -2147,8 +2147,8 @@ def build_parser() -> argparse.ArgumentParser:
         aliases=["run-claude"],
         help="Launch Anthropic Claude Code CLI with proxy in ephemeral mode without modifying ~/.claude/settings.json",
     )
-    claude_run_p.add_argument("--port", type=int, default=8000, help="Proxy server port (default: 8000)")
-    claude_run_p.add_argument("--url", type=str, default=None, help="Custom proxy base URL (e.g. http://127.0.0.1:8000)")
+    claude_run_p.add_argument("--port", type=int, default=8001, help="Proxy server port (default: 8001)")
+    claude_run_p.add_argument("--url", type=str, default=None, help="Custom proxy base URL (e.g. http://127.0.0.1:8001)")
     claude_run_p.add_argument("--model", "-m", type=str, default="anthropic.gemini-4-hydrogen-high", help="Model to use (default: anthropic.gemini-4-hydrogen-high)")
     claude_run_p.add_argument(
         "--direct",
@@ -2182,7 +2182,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--code-mode",
         dest="code_mode",
         action="store_true",
-        help="Enable experimental Code Mode (REPL programmatic tool calling in JS VM sandbox, saving up to 98% tokens)",
+        help="Enable experimental Code Mode (REPL programmatic tool calling in JS VM sandbox, saving up to 98%% tokens)",
     )
     claude_run_p.epilog = "Note: All unrecognized options, flags, prompts, and subcommands (e.g. -p, -c, --resume, --verbose, mcp, agents) are passed directly to Claude Code CLI."
 
@@ -2192,7 +2192,7 @@ def build_parser() -> argparse.ArgumentParser:
         aliases=["codex-setup"],
         help="Configure OpenAI Codex CLI to use Antigravity Proxy with full model catalog",
     )
-    setup_codex_p.add_argument("--port", "-p", type=int, default=8000, help="Proxy server port (default: 8000)")
+    setup_codex_p.add_argument("--port", "-p", type=int, default=8001, help="Proxy server port (default: 8001)")
     setup_codex_p.add_argument("--model", "-m", type=str, default="gemini-4-hydrogen-high", help="Default model (default: gemini-4-hydrogen-high)")
 
     # restore-codex subcommand (agy-proxy restore-codex)
@@ -2208,7 +2208,7 @@ def build_parser() -> argparse.ArgumentParser:
         aliases=["run-codex"],
         help="Launch OpenAI Codex CLI with proxy in ephemeral mode without modifying ~/.codex/config.toml",
     )
-    codex_run_p.add_argument("--port", "-p", type=int, default=8000, help="Proxy server port (default: 8000)")
+    codex_run_p.add_argument("--port", "-p", type=int, default=8001, help="Proxy server port (default: 8001)")
     codex_run_p.add_argument("--model", "-m", type=str, default="gemini-4-hydrogen-high", help="Model to use (default: gemini-4-hydrogen-high)")
 
     # agy CLI runner (agy-proxy agy / agy-proxy cli)
@@ -2217,8 +2217,8 @@ def build_parser() -> argparse.ArgumentParser:
         aliases=["run-agy", "cli"],
         help="Launch Antigravity CLI (agy v1.5.5+) routed through agy-proxy with account & mode control",
     )
-    agy_run_p.add_argument("--port", "-p", type=int, default=8000, help="Proxy server port (default: 8000)")
-    agy_run_p.add_argument("--url", type=str, default=None, help="Custom proxy base URL (e.g. http://127.0.0.1:8000)")
+    agy_run_p.add_argument("--port", "-p", type=int, default=8001, help="Proxy server port (default: 8001)")
+    agy_run_p.add_argument("--url", type=str, default=None, help="Custom proxy base URL (e.g. http://127.0.0.1:8001)")
     agy_run_p.add_argument("--account", "-a", type=str, default=None, help="Target account ID or email from account pool (injected as AGY_ACCOUNT)")
     agy_run_p.add_argument("--mode", "-m", choices=["auto", "accept-edits", "plan"], default=None, help="Agent execution mode (auto, accept-edits, plan)")
     agy_run_p.add_argument("--effort", "-e", choices=["low", "medium", "high", "xhigh", "max"], default=None, help="Reasoning effort level (low|medium|high|xhigh|max)")
@@ -2241,8 +2241,8 @@ def build_parser() -> argparse.ArgumentParser:
         aliases=["run-acp"],
         help="Start Antigravity Agent Client Protocol (ACP) stdio server routed through agy-proxy for editor integration",
     )
-    acp_run_p.add_argument("--port", "-p", type=int, default=8000, help="Proxy server port (default: 8000)")
-    acp_run_p.add_argument("--url", type=str, default=None, help="Custom proxy base URL (e.g. http://127.0.0.1:8000)")
+    acp_run_p.add_argument("--port", "-p", type=int, default=8001, help="Proxy server port (default: 8001)")
+    acp_run_p.add_argument("--url", type=str, default=None, help="Custom proxy base URL (e.g. http://127.0.0.1:8001)")
     acp_run_p.add_argument("--account", "-a", type=str, default=None, help="Target account ID or email from account pool (injected as AGY_ACCOUNT)")
     acp_run_p.add_argument(
         "--danger",
@@ -2278,7 +2278,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     web_parser.add_argument("--port", "-p", type=int, default=44741, help="HTTPS port for Antigravity Web UI (default: 44741)")
     web_parser.add_argument("--host", type=str, default="127.0.0.1", help="Host address to bind Web UI (default: 127.0.0.1)")
-    web_parser.add_argument("--proxy-url", type=str, default=None, help="Antigravity Proxy URL (default: auto-detect running proxy port, fallback http://127.0.0.1:8000)")
+    web_parser.add_argument("--proxy-url", type=str, default=None, help="Antigravity Proxy URL (default: auto-detect running proxy port, fallback http://127.0.0.1:8001)")
     web_parser.add_argument("--proxy-port", type=int, default=None, help="Antigravity Proxy port override (default: auto-detect)")
     web_parser.add_argument("--open", "-o", action="store_true", default=False, help="Open web browser on startup (default: False, disabled to avoid tab spam)")
     web_parser.add_argument("--no-open", action="store_true", default=False, help="Explicitly prevent opening web browser on startup")
@@ -2306,9 +2306,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     patch_parser.add_argument("-f", "--file", "--path", "--ls-path", dest="ls_path", default=None, help="Direct path to language_server file or editor directory")
     patch_parser.add_argument("-e", "--editor", default=None, help="Path to editor installation root (e.g. /opt/Antigravity)")
-    patch_parser.add_argument("--port", type=int, default=8000, help="Port where agy-proxy is running (default: 8000)")
+    patch_parser.add_argument("--port", type=int, default=8001, help="Port where agy-proxy is running (default: 8001)")
     patch_parser.add_argument("--host", default="127.0.0.1", help="Host where agy-proxy is running (default: 127.0.0.1)")
-    patch_parser.add_argument("--url", default=None, help="Full proxy URL (e.g. http://127.0.0.1:8000)")
+    patch_parser.add_argument("--url", default=None, help="Full proxy URL (e.g. http://127.0.0.1:8001)")
     patch_parser.add_argument("--timeout", type=int, default=2, help="Seconds to wait for agy-proxy before falling back to Google (default: 2)")
     patch_parser.add_argument("--no-wait", action="store_true", help="Disable waiting for agy-proxy before launching")
     patch_parser.add_argument("--no-watchdog", action="store_true", help="Disable background watchdog for dynamic live switching")
@@ -2320,9 +2320,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_inst.add_argument("target", nargs="?", default=None, help="Path to editor directory or language_server file")
     p_inst.add_argument("-f", "--file", "--path", "--ls-path", dest="ls_path", default=None, help="Direct path to language_server file or editor directory")
     p_inst.add_argument("-e", "--editor", default=None, help="Path to editor installation root (e.g. /opt/Antigravity)")
-    p_inst.add_argument("--port", type=int, default=8000, help="Port where agy-proxy is running (default: 8000)")
+    p_inst.add_argument("--port", type=int, default=8001, help="Port where agy-proxy is running (default: 8001)")
     p_inst.add_argument("--host", default="127.0.0.1", help="Host where agy-proxy is running (default: 127.0.0.1)")
-    p_inst.add_argument("--url", default=None, help="Full proxy URL (e.g. http://127.0.0.1:8000)")
+    p_inst.add_argument("--url", default=None, help="Full proxy URL (e.g. http://127.0.0.1:8001)")
     p_inst.add_argument("--timeout", type=int, default=2, help="Seconds to wait for agy-proxy before falling back to Google (default: 2)")
     p_inst.add_argument("--no-wait", action="store_true", help="Disable waiting for agy-proxy before launching")
     p_inst.add_argument("--no-watchdog", action="store_true", help="Disable background watchdog for dynamic live switching")
@@ -2366,9 +2366,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_ide.add_argument("--apply", action="store_true", help="Write jetski.cloudCodeUrl and antigravity.serverArgs to IDE settings.json")
     p_ide.add_argument("--restore", action="store_true", help="Remove agy-proxy routing keys from IDE settings.json")
     p_ide.add_argument("--status", action="store_true", help="Inspect IDE settings.json proxy routing status")
-    p_ide.add_argument("--url", default=None, help="Proxy URL to write (default: http://127.0.0.1:8000)")
+    p_ide.add_argument("--url", default=None, help="Proxy URL to write (default: http://127.0.0.1:8001)")
     p_ide.add_argument("--host", default="127.0.0.1", help="Proxy host (default: 127.0.0.1)")
-    p_ide.add_argument("--port", type=int, default=8000, help="Proxy port (default: 8000)")
+    p_ide.add_argument("--port", type=int, default=8001, help="Proxy port (default: 8001)")
     p_ide.add_argument("--settings-path", dest="settings_path", default=None, help="Explicit path to IDE User/settings.json")
 
     # config subcommand (agy-proxy config [get|set|list|reset])
@@ -2392,7 +2392,7 @@ def build_parser() -> argparse.ArgumentParser:
     service_sub = service_parser.add_subparsers(dest="service_action", help="Service action")
 
     srv_install = service_sub.add_parser("install", help="Install and enable user background service")
-    srv_install.add_argument("--port", type=int, default=8000, help="Port for background proxy service (default: 8000)")
+    srv_install.add_argument("--port", type=int, default=8001, help="Port for background proxy service (default: 8001)")
     srv_install.add_argument("--host", type=str, default="127.0.0.1", help="Host address to bind to (default: 127.0.0.1)")
 
     service_sub.add_parser("uninstall", help="Uninstall and remove background service")
@@ -2445,19 +2445,50 @@ def build_parser() -> argparse.ArgumentParser:
     tunnel_sub.add_parser("status", help="Show active reverse SSH tunnels and configured hosts")
     t_cfg = tunnel_sub.add_parser("config", help="Configure RemoteForward in ~/.ssh/config")
     t_cfg.add_argument("host", help="Host name or pattern in ~/.ssh/config")
-    t_cfg.add_argument("--remote-port", type=int, default=8000, help="Remote forward port (default: 8000)")
-    t_cfg.add_argument("--local-port", type=int, default=8000, help="Local proxy port (default: 8000)")
+    t_cfg.add_argument("--remote-port", type=int, default=8001, help="Remote forward port (default: 8001)")
+    t_cfg.add_argument("--local-port", type=int, default=8001, help="Local proxy port (default: 8001)")
 
     t_conn = tunnel_sub.add_parser("connect", aliases=["start"], help="Start background reverse SSH tunnel")
     t_conn.add_argument("target", help="SSH destination (e.g. user@remote-host)")
-    t_conn.add_argument("--remote-port", type=int, default=8000, help="Remote forward port (default: 8000)")
-    t_conn.add_argument("--local-port", type=int, default=8000, help="Local proxy port (default: 8000)")
+    t_conn.add_argument("--remote-port", type=int, default=8001, help="Remote forward port (default: 8001)")
+    t_conn.add_argument("--local-port", type=int, default=8001, help="Local proxy port (default: 8001)")
 
     t_stop = tunnel_sub.add_parser("stop", help="Stop background reverse SSH tunnel")
     t_stop.add_argument("target", help="SSH destination to stop tunnel for")
 
     t_snip = tunnel_sub.add_parser("snippet", help="Print remote environment setup script (no root required)")
-    t_snip.add_argument("--remote-port", type=int, default=8000, help="Remote forward port (default: 8000)")
+    t_snip.add_argument("--remote-port", type=int, default=8001, help="Remote forward port (default: 8001)")
+
+    # start subcommand (agy-proxy start) — alias for the default (no-subcommand) server mode.
+    # Top-level server options must appear before a subcommand in argparse, so mirror them
+    # here with default=SUPPRESS: options given after `start` override the top-level ones,
+    # omitting them leaves the top-level defaults untouched.
+    start_parser = subparsers.add_parser("start", help="Start the proxy server (default when no subcommand is given)")
+    start_parser.add_argument("--host", type=str, default=argparse.SUPPRESS, help="Host address to bind to (default: 127.0.0.1)")
+    start_parser.add_argument("--port", type=int, default=argparse.SUPPRESS, help="Port number to listen on (default: 8001)")
+    start_parser.add_argument("--token-file", type=str, default=argparse.SUPPRESS, help="Custom path to primary token file")
+    start_parser.add_argument("--api-key", type=str, default=argparse.SUPPRESS, help="Require this API key in client requests (Authorization: Bearer <key>)")
+    start_parser.add_argument("--debug", "-d", action="store_true", default=argparse.SUPPRESS, help="Enable detailed debug logging including raw HTTP traffic")
+    start_parser.add_argument("--log-level", type=str, default=argparse.SUPPRESS, choices=["debug", "info", "warning", "error"], help="Logging level (default: info)")
+    start_parser.add_argument("--cloudflare-url", type=str, default=argparse.SUPPRESS, help="Route CloudCode traffic through Cloudflare Worker edge URL for Geo-Bypass")
+    start_parser.add_argument("--compact", action=argparse.BooleanOptionalAction, default=argparse.SUPPRESS, help="Enable or disable automatic context compaction for long chats (default: disabled)")
+    start_parser.add_argument("--prune", action=argparse.BooleanOptionalAction, default=argparse.SUPPRESS, help="Enable or disable smart tool pruning for older tool results (default: disabled)")
+    start_parser.add_argument("--compact-threshold", type=int, default=argparse.SUPPRESS, help="Token threshold to trigger context auto-compaction (default: 130000)")
+    start_parser.add_argument("--prune-keep-tools", type=int, default=argparse.SUPPRESS, help="Number of recent tool results to leave intact during pruning (default: 15)")
+    start_parser.add_argument("--prune-max-chars", type=int, default=argparse.SUPPRESS, help="Maximum characters to retain per pruned tool result (default: 15000)")
+    start_parser.add_argument("--cooldown", "--rate-limit-cooldown", type=float, default=argparse.SUPPRESS, help="Rate-limit cooldown in seconds upon receiving HTTP 429 from provider (default: 0 / disabled)")
+    start_parser.add_argument("--experiments-mode", type=str, default=argparse.SUPPRESS, choices=["curated", "all_safe", "passthrough"], help="Experimental features operating mode (default: curated)")
+    start_parser.add_argument("--routing-strategy", type=str, default=argparse.SUPPRESS, choices=["primary", "round_robin", "balanced", "lru"], help="Account pool routing strategy: primary (default, priority to primary account) or round_robin (rotates all active accounts evenly)")
+    start_parser.add_argument("--round-robin", "--load-balance", dest="round_robin", action="store_true", default=argparse.SUPPRESS, help="Rotate requests across all active pool accounts in round-robin fashion")
+    start_parser.add_argument("--tray", action="store_true", default=argparse.SUPPRESS, help="Run Antigravity Proxy with a system tray icon")
+    start_parser.add_argument("--web", "-w", action="store_true", default=argparse.SUPPRESS, help="Also launch Antigravity Standalone Web UI alongside the proxy in the same terminal")
+    start_parser.add_argument("--patched", "-P", action="store_true", default=argparse.SUPPRESS, help="When used with --web, launch with the feature-patched Web Hub bundle")
+    start_parser.add_argument("--force-patch", "-f", dest="force_patch", action="store_true", default=argparse.SUPPRESS, help="When used with --web, force re-extraction and re-patching of the Web UI bundle")
+    start_parser.add_argument("--web-port", type=int, default=argparse.SUPPRESS, help="HTTPS port for Antigravity Web UI when using --web (default: 44741)")
+    start_parser.add_argument("--web-open", action="store_true", default=argparse.SUPPRESS, help="Open Antigravity Web UI in browser automatically when using --web")
+    start_parser.add_argument("--web-restart", action="store_true", default=argparse.SUPPRESS, help="Force restart Antigravity Web UI if already running when using --web")
+    start_parser.add_argument("--dashboard-user", type=str, default=argparse.SUPPRESS, help="Optional username for Web Dashboard HTTP Basic Auth (or set AGY_DASHBOARD_USER; if omitted, any username is accepted)")
+    start_parser.add_argument("--dashboard-password", type=str, default=argparse.SUPPRESS, help="Optional password to protect the Web Dashboard (/ and /api/*) via HTTP Basic Auth (or set AGY_DASHBOARD_PASSWORD)")
 
     # Server arguments
     parser.add_argument(
@@ -2469,8 +2500,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--port",
         type=int,
-        default=int(os.environ.get("PORT", "8000")),
-        help="Port number to listen on (default: 8000)",
+        default=int(os.environ.get("PORT", "8001")),
+        help="Port number to listen on (default: 8001)",
     )
     parser.add_argument(
         "--token-file",
@@ -2664,7 +2695,7 @@ def _run_main():
         from agy_proxy.doctor import run_doctor
         healthy = asyncio.run(run_doctor(
             host=getattr(args, "host", "127.0.0.1"),
-            port=getattr(args, "port", 8000),
+            port=getattr(args, "port", 8001),
             cloudflare_url=getattr(args, "cloudflare_url", None),
         ))
         sys.exit(0 if healthy else 1)
@@ -2756,7 +2787,7 @@ def _run_main():
             return
     elif args.subcommand in ("setup-claude", "claude-setup"):
         handle_setup_claude(
-            port=getattr(args, "port", 8000),
+            port=getattr(args, "port", 8001),
             model=getattr(args, "model", "anthropic.gemini-4-hydrogen-high"),
             url=getattr(args, "url", None),
             direct=getattr(args, "direct", False),
@@ -2771,7 +2802,7 @@ def _run_main():
         return
     elif args.subcommand in ("claude", "run-claude"):
         handle_run_claude(
-            port=getattr(args, "port", 8000),
+            port=getattr(args, "port", 8001),
             model=getattr(args, "model", "anthropic.gemini-4-hydrogen-high"),
             url=getattr(args, "url", None),
             danger=getattr(args, "danger", False),
@@ -2785,14 +2816,14 @@ def _run_main():
         )
         return
     elif args.subcommand in ("setup-codex", "codex-setup"):
-        handle_setup_codex(port=getattr(args, "port", 8000), model=getattr(args, "model", "gemini-4-hydrogen-high"))
+        handle_setup_codex(port=getattr(args, "port", 8001), model=getattr(args, "model", "gemini-4-hydrogen-high"))
         return
     elif args.subcommand in ("restore-codex", "codex-restore"):
         handle_restore_codex()
         return
     elif args.subcommand in ("codex", "run-codex"):
         handle_run_codex(
-            port=getattr(args, "port", 8000),
+            port=getattr(args, "port", 8001),
             model=getattr(args, "model", "gemini-4-hydrogen-high"),
             extra_args=getattr(args, "codex_args", []),
         )
@@ -2804,7 +2835,7 @@ def _run_main():
         elif getattr(args, "no_auto_compact", False):
             auto_comp = False
         res = handle_run_agy(
-            port=getattr(args, "port", 8000),
+            port=getattr(args, "port", 8001),
             url=getattr(args, "url", None),
             account=getattr(args, "account", None),
             mode=getattr(args, "mode", None),
@@ -2818,7 +2849,7 @@ def _run_main():
         return
     elif args.subcommand in ("acp", "run-acp"):
         res = handle_run_acp(
-            port=getattr(args, "port", 8000),
+            port=getattr(args, "port", 8001),
             url=getattr(args, "url", None),
             account=getattr(args, "account", None),
             danger=getattr(args, "danger", False),

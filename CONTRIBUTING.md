@@ -29,11 +29,11 @@ pip install -e .
 
 ### 3. Running the Server Locally
 ```bash
-./start_proxy.sh --port 8000
-# or: uv run python main.py --port 8000
+./start_proxy.sh --port 8001
+# or: uv run python main.py --port 8001
 ```
 
-Open [http://localhost:8000](http://localhost:8000) to view the Web UI Dashboard.
+Open [http://localhost:8001](http://localhost:8001) to view the Web UI Dashboard.
 
 ---
 

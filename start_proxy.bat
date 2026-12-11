@@ -5,6 +5,12 @@ title Antigravity Proxy Server
 set "AGY_CALLER_CWD=%CD%"
 cd /d "%~dp0"
 
+if exist "%~dp0.venv\Scripts\python.exe" (
+    echo [Antigravity Proxy] Starting via local .venv...
+    "%~dp0.venv\Scripts\python.exe" main.py %*
+    goto :eof
+)
+
 where uv >nul 2>nul
 if %ERRORLEVEL% equ 0 (
     echo [Antigravity Proxy] Starting via UV...

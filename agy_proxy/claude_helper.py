@@ -1123,7 +1123,7 @@ def get_claude_dir(custom_dir: str | Path | None = None) -> Path:
 
 def setup_claude(
     claude_dir: str | Path | None = None,
-    port: int = 8000,
+    port: int = 8001,
     model: str = "anthropic.gemini-4-hydrogen-high",
     host: str = "127.0.0.1",
     proxy_url: str | None = None,

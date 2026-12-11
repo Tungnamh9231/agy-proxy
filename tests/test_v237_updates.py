@@ -257,7 +257,7 @@ def test_v237_web_proxy_auto_discovery_custom_port(tmp_path, monkeypatch):
     assert state["url"] == "http://127.0.0.1:8002"
     assert state["port"] == 8002
 
-    # 2. discover_running_proxy_url finds 8002 even when 8000 is down
+    # 2. discover_running_proxy_url finds 8002 even when 8001 is down
     monkeypatch.setattr(web_launcher, "_discover_proxy_ports_from_processes", lambda: [])
     monkeypatch.setattr(
         web_launcher,
@@ -265,7 +265,7 @@ def test_v237_web_proxy_auto_discovery_custom_port(tmp_path, monkeypatch):
         lambda url, timeout=1.0: url.rstrip("/") == "http://127.0.0.1:8002",
     )
     assert web_launcher.discover_running_proxy_url(preferred_url=None) == "http://127.0.0.1:8002"
-    assert web_launcher.discover_running_proxy_url(preferred_url="http://127.0.0.1:8000") == "http://127.0.0.1:8002"
+    assert web_launcher.discover_running_proxy_url(preferred_url="http://127.0.0.1:8001") == "http://127.0.0.1:8002"
 
     # 3. Explicit non-default --proxy-url that is offline is NOT silently hijacked
     assert web_launcher.discover_running_proxy_url(preferred_url="http://127.0.0.1:9999") is None

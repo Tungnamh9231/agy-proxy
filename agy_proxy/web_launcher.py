@@ -44,7 +44,7 @@ logger = logging.getLogger("agy_proxy.web_launcher")
 console = Console()
 
 DEFAULT_WEB_PORT = 44741
-DEFAULT_PROXY_PORT = 8000
+DEFAULT_PROXY_PORT = 8001
 DEFAULT_PROXY_URL = f"http://127.0.0.1:{DEFAULT_PROXY_PORT}"
 DEFAULT_IDE_VERSION = "2.38.0"
 DEFAULT_BUNDLE_DIR = Path.home() / ".config" / "agy-proxy" / "web_ui"
@@ -1403,7 +1403,7 @@ def discover_running_proxy_url(
       2. AGY_PROXY_URL environment variable
       3. Persisted ~/.config/agy-proxy/runtime.json (handles any custom port, e.g. 8002)
       4. Running agy-proxy process `--port` flags
-      5. Default http://127.0.0.1:8000 and common local ports (8001-8010)
+      5. Default http://127.0.0.1:8001 and common local ports (8001-8010)
     """
     candidates: list[str] = []
 
